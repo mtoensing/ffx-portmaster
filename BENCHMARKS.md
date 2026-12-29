@@ -147,3 +147,23 @@ Reproduce with `scripts/benchmark-device.sh baseline 10000` and
 test snapshots. Both launch the port and restore the normal launcher
 after the run. The benchmark requires an idle handheld. Raw logs and
 system samples are in `.work/runs/`.
+
+## 30 FPS with OpenFayth interpolation
+
+The same 640×480 PAL build with the Mali workaround was tested with
+`frame_rate=30` in isolated settings. Each 3000-VBlank test used the
+same +250 to +2990 measurement window as the buffer tests.
+
+| Snapshot | Scene | Mean FPS | Samples at 29–31 FPS | PAL speed |
+| --- | --- | ---: | ---: | ---: |
+| 10000 | Opening transition | 29.9 | 101/106 | 100.0% |
+| 18500 | Zanarkand bridge, stationary | 30.1 | 104/105 | 100.0% |
+| 18500 | Walking to the fans and interacting | 30.1 | 101/105 | 100.0% |
+
+The moving test included a brief 25 FPS, 95% sample during a transition.
+The log reported a pause in interpolation outside 3D and subsequent
+resumption. The engine's skipped counter rose from 2 to 252 between the
+500 and 1000 frame marks, so the average alone does not establish smooth
+pacing. All three tests recorded one audio starvation event apiece.
+The current handheld installation uses `frame_rate=30` in its own
+settings.txt. The packaged launcher leaves the choice to the player.
