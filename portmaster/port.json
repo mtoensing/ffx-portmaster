@@ -1,0 +1,21 @@
+{
+  "version": 4,
+  "name": "openfayth.zip",
+  "items": ["OpenFayth.sh", "openfayth/"],
+  "items_opt": null,
+  "attr": {
+    "title": "OpenFayth (Final Fantasy X)",
+    "porter": ["mtoensing"],
+    "desc": "Native ARM64 port using the OpenFayth engine. Prepare the executable locally from your European PS2 disc.",
+    "inst": "Copy your own ffx-play and game.iso into ports/openfayth. See the preparation instructions.",
+    "genres": ["rpg"],
+    "rtr": false,
+    "exp": true,
+    "runtime": [],
+    "store": [],
+    "availability": "paid",
+    "reqs": [],
+    "arch": ["aarch64"],
+    "min_glibc": "2.28"
+  }
+}

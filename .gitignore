@@ -1,0 +1,10 @@
+.work/
+*.iso*
+*.chd
+ffx-play
+*.log
+*.ppm
+*.sav
+*.ps2
+generated/
+.DS_Store

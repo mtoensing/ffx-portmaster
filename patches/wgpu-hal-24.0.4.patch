@@ -1,0 +1,10 @@
+--- a/src/gles/command.rs
++++ b/src/gles/command.rs
+@@ -526,6 +526,7 @@
+             .iter()
+             .filter_map(|at| at.as_ref())
+             .any(|at| match at.target.view.inner {
++                super::TextureInner::DefaultRenderbuffer => true,
+                 #[cfg(webgl)]
+                 super::TextureInner::ExternalFramebuffer { .. } => true,
+                 _ => false,

@@ -1,0 +1,50 @@
+# Desktop preparation
+
+The build uses OpenFayth commit `44ba65de87ecb5430b17d2adb468263e9a3a0b48`,
+Rust 1.91 in a pinned ARM64 Linux image and Zig 0.13.0. Docker runs with
+two CPUs. Allow space for the source, compiler cache and generated Rust.
+Use an absolute disc path readable by Docker. For a NAS image outside
+Docker's shared folders, copy the image to a local folder first.
+
+`scripts/build.sh /path/to/disc.iso` checks the disc with upstream
+`tools/generate.py --check-iso`, saves its SHA-256 under `.work/`, verifies
+Zig, and invokes `scripts/install.py --target handheld -j2` with the ISO
+mounted read-only. This generates the game's Rust functions, translates
+the modules, builds the dispatch table and links the release executable
+for Cortex-A53 and glibc 2.28. The script rechecks the disc checksum.
+The build log is `.work/build.log`.
+
+The one-line [GLES patch](patches/wgpu-hal-24.0.4.patch) is applied to an
+isolated copy of wgpu-hal via the local Cargo configuration. The engine
+checkout uses upstream sources. When updating, change the commit pin,
+start with a fresh private work directory, review the new wgpu-hal
+version and repeat the hardware test before preparing the game.
+
+## Disc-free checks
+
+```sh
+scripts/build.sh --probe
+scripts/probe.sh
+```
+
+Run these before generating the game. The stub uses empty game crates.
+The probe links the actual engine and uses the existing ARM64
+`stuntraser-dev:22.04` Docker image for SDL2, EGL and GLES headers and
+link libraries. The handheld supplies its own runtime libraries.
+It briefly takes over the display and reports the final pixel and GL errors.
+
+## Installation
+
+The test deployment checks the target model and refuses to replace an
+existing ISO or executable. It verifies both transfers with SHA-256.
+For manual installation, place `portmaster/OpenFayth.sh` in
+`/userdata/roms/ports/`. In a new `openfayth/` folder beside it put:
+
+- `.work/OpenFayth/dist/handheld/ffx-play` with execute permission
+- Your checked ISO renamed to `game.iso`
+- The local cover and license files from `portmaster/`
+
+Refresh the EmulationStation games list and select OpenFayth under Ports.
+Save files are local to the game directory in `memcard0/` and `states/`.
+Use Select + Start for two seconds to exit. The KNULLI exit hotkey still
+needs testing. Existing `settings.txt` values take precedence over defaults.
