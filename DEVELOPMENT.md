@@ -36,3 +36,23 @@ Prepared the local PortMaster launcher, metadata, original generated
 cover, licenses and private desktop scripts. The [packaging guide](https://portmaster.games/contribute/porting/packaging/)
 requires a gameplay screenshot. Keep captures local and resolve the rights
 to any submission assets before publishing. The repository remains local.
+
+## Additional disc checks and hardware measurements
+
+Inspected the NAS directly over SSH, including the PS2 collection,
+Syncthing and the recycle folder. Searched local storage and Dropbox
+for the disc name and serial. The Steam Deck was unreachable. The two
+CHDs use 2448-byte padded MODE1 sectors. Read the compressed maps and
+first 8 MiB of logical data using chdman 0.276, then checked the boot
+records with OpenFayth. The US image returned SLUS_203.12 and the
+International image returned SLPS_250.88. Both are explicitly rejected
+by the upstream converter. Added a preflight for these CHDs and tested
+both rejections without modifying their source files.
+
+Ran the PortMaster launcher in the test directory with the actual
+OpenFayth interface shader and recorded a framebuffer capture. Tested
+all five internal resolutions and measured the time spent swapping
+buffers with intervals 1 and 0. Both gave approximately 30 swaps/s.
+The result is specific to the disc-free test under SSH while
+EmulationStation was running. See BENCHMARKS.md for raw measurements
+and the scope of the conclusions.

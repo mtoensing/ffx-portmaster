@@ -15,7 +15,8 @@ scripts/deploy.sh
 scripts/run-test.sh
 ```
 
-The test uses the RG40XX-H at `root@192.168.178.76` by default. Override
+The build also accepts a supported CHD. The test uses the RG40XX-H at
+`root@192.168.178.76` by default. Override
 `RG40XX_HOST` and `RG40XX_USER` as needed. The launcher writes to
 `/userdata/system/openfayth-test/game` and stops after 3,000 game VBlanks
 by default. Use [BUILD.md](BUILD.md) for a manual installation.

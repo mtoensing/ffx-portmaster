@@ -15,8 +15,9 @@
 | PortMaster | 2026.06.23-0015, /userdata/system/.local/share/PortMaster |
 
 The device tree identifies the H616 family. The model string confirms
-RG40XX-H. The driver reports a single GPU core. The exact H700 SKU and
-MP2 configuration remain unverified. Only this model was tested.
+RG40XX-H and PortMaster reports H700. The driver exposes one GPU core
+with available core mask 0x1. An MP2 configuration remains unverified.
+Only this model was tested.
 
 OpenFayth requests GLES 3.0 with 8-bit RGB and no window depth buffer.
 The engine uses WebGL2 limits with one color attachment. Block compression
@@ -35,6 +36,7 @@ Default settings use 4:3, standard speed, original models, no interpolation,
 HD textures, FSR or realistic shadows.
 
 The main disc must be SCES_504.90–94. German is SCES_504.92.
-Both local International ISOs identified as SLPS_250.88. The US CHD is
-outside the supported set. The upstream translator and game use the same
+Both local International ISOs identified as SLPS_250.88. The two CHDs
+returned SLUS_203.12 and SLPS_250.88 from their actual SYSTEM.CNF records.
+The upstream translator and game use the same
 disc at build time and runtime.

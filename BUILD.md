@@ -6,6 +6,12 @@ two CPUs. Allow space for the source, compiler cache and generated Rust.
 Use an absolute disc path readable by Docker. For a NAS image outside
 Docker's shared folders, copy the image to a local folder first.
 
+The same build command accepts a v5 CHD. The checker reads the compressed
+map and enough sectors to identify the disc before any full extraction.
+Supported images are expanded privately under `.work/` with MAME chdman.
+Allow 16 GiB free for conversion. Both the original and the converted image
+remain local. Use the converted ISO directly for later builds.
+
 `scripts/build.sh /path/to/disc.iso` checks the disc with upstream
 `tools/generate.py --check-iso`, saves its SHA-256 under `.work/`, verifies
 Zig, and invokes `scripts/install.py --target handheld -j2` with the ISO
@@ -25,6 +31,7 @@ version and repeat the hardware test before preparing the game.
 ```sh
 scripts/build.sh --probe
 scripts/probe.sh
+scripts/bench-rg40xx.sh
 ```
 
 Run these before generating the game. The stub uses empty game crates.
@@ -32,6 +39,11 @@ The probe links the actual engine and uses the existing ARM64
 `stuntraser-dev:22.04` Docker image for SDL2, EGL and GLES headers and
 link libraries. The handheld supplies its own runtime libraries.
 It briefly takes over the display and reports the final pixel and GL errors.
+The benchmark runs the PortMaster launcher in the test directory and
+captures a synthetic UI grid, per-frame statistics and system samples.
+Use `single` or `unsynced` for the two 640×480 swap interval checks.
+The logs and capture are in `.work/ui.log`, `.work/ui-samples.txt` and
+`.work/probe.ppm`. Each run replaces those files.
 
 ## Installation
 

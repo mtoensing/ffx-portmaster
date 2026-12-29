@@ -3,6 +3,8 @@
 - [x] Verify the RG40XX-H, SDL, graphics context, controller mapping and audio device.
 - [x] Reproduce the GLES default framebuffer error and verify the patch twice.
 - [x] Test the Zig-linked ARM64 stub on KNULLI.
+- [x] Check both ISO and CHD boot records and reject unsupported discs before building.
+- [x] Run the test launcher, capture the UI test grid and measure frame pacing at five resolutions.
 - [ ] Locate a supported PAL image, preferably German SCES_504.92, and record its local checksum.
 - [ ] Generate the private release executable, deploy and capture the first launch.
 - [ ] Verify disc loading, opening video, title, controller input, new game and first playable sequence.

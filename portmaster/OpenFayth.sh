@@ -12,9 +12,14 @@ fi
 GAMEDIR=${FFX_TEST_DIR:-/$directory/ports/openfayth}
 cd "$GAMEDIR" || exit 1
 exec > >(tee log.txt) 2>&1
-trap pm_finish EXIT
+if [[ -z "${FFX_TEST_DIR:-}" ]]; then
+    trap pm_finish EXIT
+fi
 
-if [[ ! -x ./ffx-play || ! -f game.iso ]]; then
+binary=ffx-play
+if [[ -n "${FFX_TEST_DIR:-}" && "${FFX_PROBE_UI:-}" == 1 ]]; then
+    binary=engine-probe
+elif [[ ! -x ./ffx-play || ! -f game.iso ]]; then
     pm_show_error "Copy your own prepared ffx-play and European game.iso into ports/openfayth." --title OpenFayth
     exit 1
 fi
@@ -31,5 +36,5 @@ export HOME="$GAMEDIR" FFX_ISO="$GAMEDIR/game.iso" FFX_MC_DIR="$GAMEDIR/memcard0
 export FFX_GLES=1 FFX_NATIVE_SCALE=480 FFX_PLAY_FULLSCREEN=1 FFX_PLAY_QUIT_PAD=1
 export FFX_PLAY_STATS_STDOUT=1
 unset FFX_169
-pm_platform_helper "$GAMEDIR/ffx-play"
-./ffx-play
+pm_platform_helper "$GAMEDIR/$binary"
+./"$binary"

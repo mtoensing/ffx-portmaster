@@ -20,6 +20,34 @@ The difference in build flags and debug output prevents a speed comparison.
 These are graphics checks. Gameplay FPS, PAL simulation speed and frame
 pacing remain unmeasured.
 
+## PortMaster launcher and UI benchmark
+
+The test launcher ran a disc-free workload of 64 animated interface quads
+through OpenFayth's own UI shader and postprocessing pass. The physical
+display stayed at 640×480. Each row covers 30 warm-up frames followed by
+300 timed frames. The 1% low uses the mean duration of the three slowest
+frames. [Device framebuffer capture](.work/probe.png) shows the test grid.
+
+| Internal size | Swaps/s | Mean ms | p99 ms | 1% low | GL errors |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 640×480 | 29.96 | 33.38 | 34.40 | 28.40 | 0 |
+| 512×384 | 30.01 | 33.32 | 34.15 | 29.14 | 0 |
+| 480×360 | 30.21 | 33.10 | 34.08 | 29.10 | 0 |
+| 400×300 | 30.31 | 32.99 | 34.34 | 28.98 | 0 |
+| 320×240 | 29.86 | 33.49 | 34.27 | 29.05 | 0 |
+
+The process peaked at 63124 KiB RSS. Available RAM stayed above 713876 KiB.
+System-wide CPU utilization by core was 21.4%, 23.4%, 23.4% and 26.8%.
+Temperature ranged from 44.8 to 47.4 °C. The GPU clock stayed at 240 MHz.
+
+At 640×480, a second run with swap interval 1 averaged 29.96 swaps/s and
+30.71 ms inside SDL_GL_SwapWindow. Interval 0 gave 29.91 swaps/s and
+30.82 ms in the same call. SDL accepted both settings. The driver reported
+18–37% GPU utilization with interval 1. The time spent presenting dominates
+this workload. EmulationStation was still active during SSH tests, so
+repeat from an actual Ports launch before attributing the limit to KNULLI.
+Keep the 640×480 baseline and upstream swap interval for the first game run.
+
 ## Gameplay protocol
 
 Capture a fresh log per run. Hold the build, save, scene, settings and

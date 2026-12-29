@@ -5,7 +5,7 @@ commit=44ba65de87ecb5430b17d2adb468263e9a3a0b48
 source_dir="$PWD/.work/OpenFayth"
 image=rust:1.91-bookworm@sha256:c1e5f19e773b7878c3f7a805dd00a495e747acbdc76fb2337a4ebf0418896b33
 if [[ $# != 1 ]]; then
-    echo "Usage: scripts/build.sh /path/to/european.iso | --probe" >&2
+    echo "Usage: scripts/build.sh /path/to/european.iso | /path/to/european.chd | --probe" >&2
     exit 2
 fi
 if [[ "$1" != --probe ]]; then
@@ -19,6 +19,16 @@ fi
 [[ $(git -C "$source_dir" rev-parse HEAD) == "$commit" ]]
 git -C "$source_dir" diff --exit-code HEAD -- . ':(exclude)game/Cargo.lock'
 if [[ "$1" != --probe ]]; then
+    if [[ "$iso" == *.[cC][hH][dD] ]]; then
+        if ! docker image inspect ffx-chd-check >/dev/null 2>&1; then
+            mkdir -p .work/empty
+            docker build -t ffx-chd-check -f - .work/empty <<'EOF'
+FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends mame-tools
+EOF
+        fi
+        iso=$(python3 scripts/check-chd.py "$iso")
+    fi
     python3 "$source_dir/tools/generate.py" --check-iso "$iso"
     shasum -a 256 "$iso" > .work/disc.sha256
 fi
