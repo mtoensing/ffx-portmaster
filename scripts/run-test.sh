@@ -26,6 +26,10 @@ else
 fi
 mkdir "$run"
 export HOME=/userdata/system XDG_RUNTIME_DIR=/var/run FFX_TEST_DIR=$PWD
+export FFX_AUDIO_STATS=1
+if [ "$binary" = ffx-play ] && [ -f pad-test.txt ]; then
+    export FFX_PAD_SCRIPT="$PWD/pad-test.txt"
+fi
 bash launch.sh &
 launcher=$!
 sample=0

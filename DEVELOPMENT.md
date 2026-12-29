@@ -66,3 +66,15 @@ now captures device telemetry, exit status, logs and timed screenshots.
 The first preflight recorded a 640×480 framebuffer image, 300 UI swaps
 at 30.06 swaps/s, zero GL errors and exit status 0. The sample transfer
 of 7.1 MB ran at 10.2 MB/s. The full disc transfer may vary.
+
+## PAL release build
+
+The NAS import verified both extracted images by SHA-256 and moved them
+to the PS2 collection. OpenFayth accepted the English PAL SCES_504.90
+image, including its code hash. The International image is SLPS_250.88.
+The private Mac copy and the NAS file matched. The upstream generator
+translated 584 modules. The patched Cortex-A53 release build finished in
+5m56s of Cargo compilation. The 63 MiB binary matched its local SHA-256
+on the RG40XX-H and all linked libraries resolved. The highest glibc
+symbol version was 2.28. Game assets and generated code stay in private
+storage.

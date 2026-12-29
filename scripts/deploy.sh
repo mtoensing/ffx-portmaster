@@ -15,8 +15,10 @@ ssh "$target" "set -e
     test ! -e game.iso
     test ! -e ffx-play
     df -h ."
-rsync -t --progress -- "$iso" "$target:$dir/game.iso.part"
-scp "$binary" "$target:$dir/ffx-play.part"
+if [[ "${FFX_STAGED_ISO:-0}" != 1 ]]; then
+    rsync -t --partial --inplace --progress -- "$iso" "$target:$dir/game.iso.part"
+fi
+rsync -t --partial --inplace -- "$binary" "$target:$dir/ffx-play.part"
 scp 'portmaster/OpenFayth.sh' "$target:$dir/launch.sh"
 disc_hash=$(cut -c1-64 .work/disc.sha256)
 bin_hash=$(shasum -a 256 "$binary" | cut -c1-64)
@@ -25,6 +27,8 @@ ssh "$target" "set -e
     echo '$disc_hash  game.iso.part' | sha256sum -c -
     echo '$bin_hash  ffx-play.part' | sha256sum -c -
     chmod +x ffx-play.part
-    ldd ./ffx-play.part
+    ldd ./ffx-play.part > dependencies.txt
+    cat dependencies.txt
+    if grep -q 'not found' dependencies.txt; then exit 1; fi
     mv -n game.iso.part game.iso
     mv -n ffx-play.part ffx-play"
