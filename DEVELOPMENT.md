@@ -78,3 +78,35 @@ translated 584 modules. The patched Cortex-A53 release build finished in
 on the RG40XX-H and all linked libraries resolved. The highest glibc
 symbol version was 2.28. Game assets and generated code stay in private
 storage.
+
+## First native game launches
+
+After a 22m09s transfer, the RG40XX-H passed the ISO and binary SHA-256
+checks. The test binary loaded the disc, opened SDL2 on Mali, initialized
+native sound and displayed the project logo and opening credits. The SSH
+launcher reached its 3000-VBlank limit and exited successfully.
+
+The first input trial entered Load and found no card data. A second run
+reached New Game and the Sphere Grid selection. EmulationStation's
+screensaver intermittently overlaid the direct SSH test. Moved the
+verified binary and ISO to /userdata/roms/ports/openfayth, installed
+OpenFayth.sh, refreshed the game list and started the actual Ports entry
+through the local EmulationStation interface.
+
+The real launch detected the Anbernic RG40XX-H Controller. Scripted inputs
+selected New Game and confirmed the Standard Sphere Grid. Verified the
+campfire sequence on the display. The test ended at VBlank 6201 and
+returned to EmulationStation. Captures are private under .work/.
+
+## First playable scene and save tests
+
+Extended the EmulationStation run to 15000 VBlanks. OpenFayth saved
+snapshots at VBlanks 6001 and 10001, then returned to EmulationStation
+after 303.7 s. On the next launch it loaded the latter successfully,
+restored the sound and continued to Zanarkand. A second resume at VBlank
+18501 allowed movement down the bridge with scripted directional inputs.
+Tidus reached the fans and interacted with them. Test snapshots and pad
+scripts were moved to /userdata/system/openfayth-test/states-check.
+The normal launcher was restored and launched from Ports without a
+time limit, scripted input or snapshot loading. No changes were made to
+global KNULLI settings.

@@ -1,9 +1,10 @@
 # OpenFayth on RG40XX-H
 
-Local PortMaster project for running Final Fantasy X on KNULLI. The ARM64
-executable starts and the OpenFayth renderer passes a 640×480 hardware
-test. A playable build needs a European PS2 image. The Japanese International
-image available during testing failed the upstream disc check.
+Local PortMaster project for running Final Fantasy X on KNULLI. The English
+PAL build reached the first playable scene in Zanarkand on the RG40XX-H at
+640×480. EmulationStation launch and snapshot restoration worked. A playable
+build needs a European PS2 image. The Japanese International image failed
+the upstream disc check.
 
 ## Prepare a private build
 

@@ -73,3 +73,42 @@ and larger targets. The requested 512×384, 480×360, 400×300 and 320×240
 settings require changes to the resolution list. Test them only if the
 baseline needs improvement. Preserve 4:3 and compare speed and frame
 pacing before choosing the highest sustainable resolution.
+
+## PAL game on RG40XX-H
+
+All runs used the English SCES_504.90 build on KNULLI with the patched
+GLES path, 640×480, 4:3 and original models. In-game FPS counts presented
+images. PAL speed is the simulation rate relative to 50 VBlanks/s.
+The numbers are means of the upstream PERF samples in the stated windows.
+
+| Launch | Scene | VBlank range | FPS | PAL speed | Peak sampled RAM |
+| --- | --- | --- | ---: | ---: | ---: |
+| SSH | Opening credits | 1500–2900 | 15.9 | 100.0% | 353 MB |
+| SSH | Memory card menu | 1500–2000 | 30.1 | 100.0% | 230 MB |
+| EmulationStation | Title | 1150–1450 | 24.9 | 100.2% | 219 MB |
+| EmulationStation | New Game, opening scene | 3600–6200 | 23.4 | 100.0% | 409 MB |
+
+The initial boot took roughly 40 ms per simulation tick for the first
+200 VBlanks. After loading, simulation speed reached 100%. The 124.6 s
+EmulationStation run reported four audio buffer starvation events and no
+discarded blocks. The game used scripted pad input, with the physical
+controller detected. No full audio sync or physical button test yet.
+
+The SSH run allowed EmulationStation's screensaver to draw over the game.
+The actual Ports launch eliminated that overlap. The two opening windows
+show different content, so they cannot establish a performance gain.
+
+## Extended test and gameplay
+
+| Launch | Scene | VBlank range | FPS | PAL speed | Peak sampled RAM |
+| --- | --- | ---: | ---: | ---: | ---: |
+| EmulationStation | Campfire and opening dialogue | 3600–11000 | 23.3 | 99.3% | 437 MB |
+| EmulationStation | Zanarkand arrival | 12200–15000 | 25.0 | 100.1% | 400 MB |
+| Snapshot resume | Zanarkand bridge | 15500–23000 | 24.9 | 99.1% | 328 MB |
+| Snapshot resume | Movement and fans | 18850–21590 | 27.8 | 98.6% | 311 MB |
+
+The longest uninterrupted test lasted 303.7 s, reaching VBlank 15001.
+The audio diagnostics reported eight buffer starvation events and no
+discarded blocks. The last row includes a snapshot write at VBlank 20501,
+with a momentary audio buffer drop. The mean speed is a mean of reported
+samples, including the save. Screenshots, logs and snapshots are private.

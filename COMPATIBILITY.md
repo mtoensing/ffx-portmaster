@@ -38,5 +38,13 @@ HD textures, FSR or realistic shadows.
 The main disc must be SCES_504.90–94. German is SCES_504.92.
 Both local International ISOs identified as SLPS_250.88. The two CHDs
 returned SLUS_203.12 and SLPS_250.88 from their actual SYSTEM.CNF records.
-The upstream translator and game use the same
-disc at build time and runtime.
+The English SCES_504.90 ISO passed the generator's code check and
+the game booted on the RG40XX-H. The upstream translator and game
+use the same disc at build time and runtime.
+
+The initial game launch over SSH permitted the screensaver to draw over
+the game. Use the EmulationStation Ports entry. The normal launcher uses
+the built-in controller configuration supplied by KNULLI. The startup
+log reports a 640×512 window request, while the actual output and engine
+scene both measure 640×480. GL initialization completed and the normal
+title and first playable area rendered on the physical display.

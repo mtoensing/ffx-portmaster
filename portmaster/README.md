@@ -9,8 +9,10 @@ or while paused. Hold Select + Start for two seconds to exit.
 The port keeps settings, memory cards and save states inside its game folder.
 The last launch log is `log.txt`.
 
-This is a hardware test package. The RG40XX-H graphics probe succeeded.
-Gameplay and the EmulationStation entry still need validation with a PAL disc.
+The English PAL build has been tested on the RG40XX-H with KNULLI.
+EmulationStation launch, the first playable sequence and snapshot
+restoration worked with scripted input. Physical button input and
+the standard KNULLI exit hotkey still need testing.
 
 OpenFayth uses GPL-3.0-or-later. The wgpu-hal compatibility patch follows
 the upstream MIT or Apache-2.0 terms. The cover is original AI-generated
