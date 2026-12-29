@@ -18,7 +18,9 @@ Zig, and invokes `scripts/install.py --target handheld -j2` with the ISO
 mounted read-only. This generates the game's Rust functions, translates
 the modules, builds the dispatch table and links the release executable
 for Cortex-A53 and glibc 2.28. The script rechecks the disc checksum.
-The build log is `.work/build.log`.
+The build log is `.work/build.log`. Rust compiles inside Docker's Linux
+filesystem to avoid errors reading cached compiler files on macOS shares.
+The verified executable and the downloaded dependencies are cached locally.
 
 The one-line [GLES patch](patches/wgpu-hal-24.0.4.patch) is applied to an
 isolated copy of wgpu-hal via the local Cargo configuration. The engine

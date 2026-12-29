@@ -68,7 +68,9 @@ if [[ "${FFX_SCENE_PACING:-0}" == 1 ]]; then
     git -C "$source_dir" apply "$PWD/patches/scene-pacing.patch"
     trap 'git -C "$source_dir" apply --reverse "$PWD/patches/scene-pacing.patch"' EXIT
 fi
-"${container[@]}" -v "$iso:/disc.iso:ro" "$image" \
+# Keep Rust's memory-mapped build products on the container filesystem.
+# Reusing a macOS bind-mounted target directory can trigger SIGBUS in rustc.
+"${container[@]}" -e CARGO_TARGET_DIR=/tmp/ffx-target -v "$iso:/disc.iso:ro" "$image" \
     python3 scripts/install.py --target handheld -j2 --iso /disc.iso 2>&1 | tee .work/build.log
 shasum -a 256 -c .work/disc.sha256.pending
 mv .work/disc.sha256.pending .work/disc.sha256
