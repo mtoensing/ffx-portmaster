@@ -112,3 +112,38 @@ The audio diagnostics reported eight buffer starvation events and no
 discarded blocks. The last row includes a snapshot write at VBlank 20501,
 with a momentary audio buffer drop. The mean speed is a mean of reported
 samples, including the save. Screenshots, logs and snapshots are private.
+
+## Mali-G31 buffer storage experiment
+
+Replayed the same private snapshots on the RG40XX-H through
+EmulationStation. Each run advanced 3000 VBlanks. The summary uses
+VBlanks +250 to +2990, excluding the initial load. The only tuning
+variable was `FFX_GL_WITHOUT_STORAGE=1`, which hides
+`GL_EXT_buffer_storage` from wgpu. One run also compared native 512×416.
+The engine reports rendered FPS in half-second samples. The skipped
+column counts discarded pictures at the 1000-rendered-frame log marker.
+
+| Snapshot | Size | GL buffer storage | FPS | PAL speed | CPU | Skipped |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 6000 | 640×480 | Default | 23.7 | 100.0% | 39.4% | 65 |
+| 6000 | 640×480 | Disabled | 24.9 | 100.1% | 26.1% | 11 |
+| 10000 | 640×480 | Default | 20.6 | 100.0% | 37.8% | 243 |
+| 10000 | 640×480 | Disabled | 24.5 | 99.0% | 25.0% | 4 |
+| 10000 | 512×416 | Disabled | 24.8 | 100.0% | 25.6% | 5 |
+| 10000 | 640×480 | Default, repeat | 20.4 | 100.0% | 37.1% | 255 |
+| 10000 | 640×480 | Disabled, repeat | 24.8 | 100.1% | 25.7% | 5 |
+
+The first 10000 pair had different temperatures after the handheld was
+restarted. The repeat pair overlapped at 45–51 °C and 46–52 °C. In the
+repeat, the number of samples below 20 FPS fell from 59 of 106 to 1 of 106.
+The mean increased by 21.6%. Engine time fell from 36.49 to 10.05 ms
+per rendered frame. The first optimized 10000 run had a temporary audio
+buffer dip and a slow sample. The repeat had one underrun in each variant.
+Keep 640×480 with the Mali workaround on the RG40XX-H. The original PAL
+cadence in these scenes is close to 25 displayed images/s at 50 VBlanks/s.
+
+Reproduce with `scripts/benchmark-device.sh baseline 10000` and
+`scripts/benchmark-device.sh no-storage 10000` on this device with its
+test snapshots. Both launch the port and restore the normal launcher
+after the run. The benchmark requires an idle handheld. Raw logs and
+system samples are in `.work/runs/`.

@@ -54,6 +54,18 @@ Use `scripts/run-test.sh` for the locally built game.
 
 ## Installation
 
+For an empty, mounted card, use `scripts/prepare.sh /path/to/disc.iso /path/to/roms/ports`.
+The helper builds and verifies the private game locally before placing
+the launcher and files on the card. To reuse a verified build from the
+same image, set `FFX_USE_EXISTING_BUILD=1`. Existing installations are
+protected from replacement.
+
+Run `python3 scripts/package.py` for the local PortMaster ZIP and
+`scripts/package-desktop.sh` for the desktop preparation archive.
+Both use explicit lists of source files. A submission requires a cleared
+640×480 image at `portmaster/screenshot.png`. Keep game captures private
+unless distribution rights have been confirmed.
+
 The test deployment checks the target model and refuses to replace an
 existing ISO or executable. It verifies both transfers with SHA-256.
 For manual installation, place `portmaster/OpenFayth.sh` in

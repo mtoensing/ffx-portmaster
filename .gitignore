@@ -1,4 +1,6 @@
 .work/
+dist/
+__pycache__/
 *.iso*
 *.chd
 ffx-play

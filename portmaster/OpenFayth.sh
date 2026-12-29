@@ -25,6 +25,10 @@ elif [[ ! -x ./ffx-play || ! -f game.iso ]]; then
 fi
 if [[ -f /etc/os-release ]] && grep -q '^OS_NAME="knulli"' /etc/os-release; then
     export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/var/run}
+    # Avoid repeated buffer allocation in wgpu's GL_EXT_buffer_storage path on Mali-G31.
+    if [[ "${DEVICE_NAME:-}" == RG40XX-H ]]; then
+        export FFX_GL_WITHOUT_STORAGE=1
+    fi
     if [[ -z "${SDL_GAMECONTROLLERCONFIG:-}" ]]; then
         export SDL_GAMECONTROLLERCONFIG_FILE="$controlfolder/knulli/gamecontrollerdb.txt"
     fi

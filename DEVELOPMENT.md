@@ -110,3 +110,21 @@ scripts were moved to /userdata/system/openfayth-test/states-check.
 The normal launcher was restored and launched from Ports without a
 time limit, scripted input or snapshot loading. No changes were made to
 global KNULLI settings.
+
+## Performance and package preparation
+
+The Mali-G31 driver exposes GL_EXT_buffer_storage. OpenFayth has a
+built-in switch that avoids wgpu's repeated buffer allocation in that
+path. Tested it at 640×480 and compared with the native 512×416 mode.
+The matched-temperature repeat confirmed a 20.4 to 24.8 FPS gain in
+the second scene. Enabled the option specifically for RG40XX-H under
+KNULLI. Verified the environment of the actual EmulationStation launch.
+
+Built the PortMaster ZIP and separate desktop preparation archive using
+explicit file lists. Checked the ZIPs, validated metadata, and tested
+a private install into a fresh local card layout using the existing
+build. The launcher and executable matched byte for byte, the ISO hash
+matched, and a second install refused to overwrite the first. Corrected
+the wgpu license references to the full MIT and Apache texts.
+The private 640×480 gameplay capture is staged under .work/portmaster-preview.
+It stays out of Git and the public package. No publication or PR was made.
