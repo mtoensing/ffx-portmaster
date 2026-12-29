@@ -45,6 +45,13 @@ Use `single` or `unsynced` for the two 640×480 swap interval checks.
 The logs and capture are in `.work/ui.log`, `.work/ui-samples.txt` and
 `.work/probe.ppm`. Each run replaces those files.
 
+The test runner stores each run separately under `.work/runs/`. It records
+the exit status, launcher log, system samples and KNULLI screenshots at
+roughly 3, 15 and 45 seconds when the process is still running. With the
+engine probe installed in the test game directory, use
+`scripts/run-test.sh --probe` to verify the recording path without a disc.
+Use `scripts/run-test.sh` for the locally built game.
+
 ## Installation
 
 The test deployment checks the target model and refuses to replace an

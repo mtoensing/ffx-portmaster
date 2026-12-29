@@ -56,3 +56,13 @@ buffers with intervals 1 and 0. Both gave approximately 30 swaps/s.
 The result is specific to the disc-free test under SSH while
 EmulationStation was running. See BENCHMARKS.md for raw measurements
 and the scope of the conclusions.
+
+## Preflight before the PAL disc arrives
+
+Rechecked the device over SSH. Prepared the private test game directory,
+verified the launcher and renderer hashes after transfer, and compiled
+ps2-emit and gen-modules in the pinned ARM64 container. The test runner
+now captures device telemetry, exit status, logs and timed screenshots.
+The first preflight recorded a 640×480 framebuffer image, 300 UI swaps
+at 30.06 swaps/s, zero GL errors and exit status 0. The sample transfer
+of 7.1 MB ran at 10.2 MB/s. The full disc transfer may vary.
