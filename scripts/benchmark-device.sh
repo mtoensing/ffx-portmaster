@@ -16,11 +16,11 @@ case "$name" in
     native) extra='unset FFX_GL_WITHOUT_STORAGE; export FFX_NATIVE_SCALE=1' ;;
     native-no-storage) extra='export FFX_NATIVE_SCALE=1 FFX_GL_WITHOUT_STORAGE=1' ;;
     smooth30) extra='export FFX_GL_WITHOUT_STORAGE=1' ;;
-    smooth30-play)
+    smooth30-play|smooth30-pacing)
         [[ "$snapshot" == 18500 ]] || exit 2
         extra="export FFX_GL_WITHOUT_STORAGE=1 FFX_PAD_SCRIPT=$testing/pad-test.txt"
         ;;
-    *) echo "Use baseline, no-storage, native, native-no-storage, smooth30 or smooth30-play" >&2; exit 2 ;;
+    *) echo "Use baseline, no-storage, native, native-no-storage, smooth30, smooth30-play or smooth30-pacing" >&2; exit 2 ;;
 esac
 run="$name-$snapshot-$(date -u +%Y%m%dT%H%M%SZ)"
 local_dir=".work/runs/$run"
@@ -32,17 +32,20 @@ ssh "$target" "set -e
     test -f $testing/snap_play_$snapshot.bin
     echo '$base_hash  OpenFayth.sh' | sha256sum -c -
     mkdir $testing/$run"
-if [[ "$name" == smooth30* ]]; then
-    ssh "$target" "printf 'frame_rate=30\n' > $testing/$run/settings.txt"
+rate=0
+if [[ "$name" == smooth30* ]]; then rate=30; fi
+ssh "$target" "printf 'frame_rate=$rate\n' > $testing/$run/settings.txt"
+if [[ "$name" == smooth30-pacing ]]; then
+    [[ "$(cat .work/scene-pacing)" == 1 ]] || { echo "Build with FFX_SCENE_PACING=1 first." >&2; exit 1; }
+    scp .work/OpenFayth/dist/handheld/ffx-play "$target:$testing/$run/ffx-play"
+    extra="$extra; binary=../../../system/openfayth-test/states-check/$run/ffx-play"
 fi
-sed "/^pm_platform_helper/i\\
-export FFX_PLAY_MAX_VBL=3000 FFX_SNAPSHOT_LOAD=$testing/snap_play_$snapshot.bin FFX_DATA_DIR=$testing/$run FFX_AUDIO_STATS=1 FFX_MC_DIR=$testing/$run/memcard0
-" portmaster/OpenFayth.sh > "$local_dir/launch.sh"
-if [[ -n "$extra" ]]; then
-    sed -i.bak "/^pm_platform_helper/i\\
-$extra
-" "$local_dir/launch.sh"
-fi
+awk -v setup="export FFX_PLAY_MAX_VBL=3000 FFX_SNAPSHOT_LOAD=$testing/snap_play_$snapshot.bin FFX_DATA_DIR=$testing/$run FFX_AUDIO_STATS=1 FFX_MC_DIR=$testing/$run/memcard0" \
+    -v extra="$extra" '
+    /^get_controls$/ { print setup }
+    /^pm_platform_helper / { print extra }
+    { print }
+' portmaster/OpenFayth.sh > "$local_dir/launch.sh"
 scp "$local_dir/launch.sh" "$target:$testing/$run/launch.sh"
 ssh "$target" "cd $port && cp $testing/$run/launch.sh OpenFayth.sh"
 trap 'scp portmaster/OpenFayth.sh "$target:$port/OpenFayth.sh"' EXIT
@@ -70,6 +73,6 @@ done > "$out/samples.txt"
 cp log.txt "$out/log.txt"
 grep -q 'PLAY latest stats' "$out/log.txt"
 REMOTE
-rsync -rt "$target:$testing/$run/" "$local_dir/"
+rsync -rt --exclude=ffx-play "$target:$testing/$run/" "$local_dir/"
 python3 scripts/benchmark.py "$local_dir/log.txt" "$name" "$((snapshot + 250))" "$((snapshot + 2990))"
 echo "$local_dir"

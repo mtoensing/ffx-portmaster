@@ -8,12 +8,17 @@ is generated locally from that disc. Keep both files private.
 
 ## Installation
 
-On an Apple Silicon Mac, use Docker and the desktop scripts in the
-[project repository](https://github.com/mtoensing/ffx-portmaster).
-For a mounted card, run `scripts/prepare.sh /path/to/disc.iso /path/to/roms/ports`.
-Alternatively, build the Linux handheld target with OpenFayth Setup.
-Put `ffx-play` and `game.iso` in `ports/openfayth/` beside the installed
-launcher. Refresh the games list and choose OpenFayth under Ports.
+Download `openfayth-preparation.zip` from the
+[project releases](https://github.com/mtoensing/ffx-portmaster/releases).
+On an Apple Silicon Mac, start Docker Desktop and open
+`OpenFayth Setup.command`. Select the ISO or CHD from your own European
+PS2 disc and the mounted `roms/ports` folder. The helper builds the game
+locally and verifies both files. Refresh the games list and select OpenFayth.
+
+Alternatively, use OpenFayth Setup on a PC with the Linux handheld target.
+Copy the resulting `ffx-play` and your `game.iso` to `ports/openfayth/`.
+The tested RG40XX-H uses 640×480 with a 30 FPS target. On Mali-G31 the
+launcher sets this on first run. Existing settings take precedence.
 
 ## Controls
 

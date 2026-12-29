@@ -166,4 +166,24 @@ resumption. The engine's skipped counter rose from 2 to 252 between the
 500 and 1000 frame marks, so the average alone does not establish smooth
 pacing. All three tests recorded one audio starvation event apiece.
 The current handheld installation uses `frame_rate=30` in its own
-settings.txt. The packaged launcher leaves the choice to the player.
+settings.txt. The launcher defaults to 30 FPS on Mali-G31 only when
+there is no settings file.
+
+## Experimental timing for scenes without interpolation
+
+The same Zanarkand route at snapshot 18500 included a 2D segment.
+The experimental patch lets the scheduler check for new game frames
+at 60 Hz while interpolation is unavailable. The 3D target stays at 30.
+
+| Build | Mean FPS | FPS range | PAL speed | Skipped at frame 1500 |
+| --- | ---: | ---: | ---: | ---: |
+| Standard | 30.1 | 25–32 | 100.0% | 252 |
+| Standard, repeat | 30.1 | 27–31 | 100.0% | 251 |
+| Experimental | 32.2 | 29–40 | 100.0% | 135 |
+
+The 2D section reached 40 FPS. The change reduced the skipped count
+by 46% against the repeat. Each run recorded one audio starvation event.
+The experimental run also used the updated controller launcher.
+These are engine counts, with no independent measurement of display
+refresh or visual smoothness. The patch is optional pending further
+tests in menus, battles and films.

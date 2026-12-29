@@ -12,33 +12,35 @@ fi
 GAMEDIR=${FFX_TEST_DIR:-/$directory/ports/openfayth}
 cd "$GAMEDIR" || exit 1
 exec > >(tee log.txt) 2>&1
-if [[ -z "${FFX_TEST_DIR:-}" ]]; then
-    trap pm_finish EXIT
-fi
-
 binary=ffx-play
 if [[ -n "${FFX_TEST_DIR:-}" && "${FFX_PROBE_UI:-}" == 1 ]]; then
     binary=engine-probe
-elif [[ ! -x ./ffx-play || ! -f game.iso ]]; then
-    pm_show_error "Copy your own prepared ffx-play and European game.iso into ports/openfayth." --title OpenFayth
+elif [[ ! -f ./ffx-play ]]; then
+    pm_show_error "OpenFayth needs a local build. Run OpenFayth Setup.command on your Mac and select roms/ports."
+    exit 1
+elif [[ ! -f game.iso && ! -f game.iso.001 ]]; then
+    pm_show_error "Copy your European Final Fantasy X PS2 disc image to roms/ports/openfayth/game.iso."
     exit 1
 fi
-if [[ -f /etc/os-release ]] && grep -q '^OS_NAME="knulli"' /etc/os-release; then
-    export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/var/run}
-    # Avoid repeated buffer allocation in wgpu's GL_EXT_buffer_storage path on Mali-G31.
-    if [[ "${DEVICE_NAME:-}" == RG40XX-H ]]; then
-        export FFX_GL_WITHOUT_STORAGE=1
+chmod +x "./$binary" || exit 1
+get_controls
+export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
+# Avoid repeated buffer allocation in wgpu's GL_EXT_buffer_storage path on Mali-G31.
+if grep -qs 'Mali-G31' /sys/class/misc/mali*/device/gpuinfo; then
+    export FFX_GL_WITHOUT_STORAGE=1
+    if [[ ! -e "${FFX_DATA_DIR:-.}/settings.txt" ]]; then
+        (set -C; echo "frame_rate=30" > "${FFX_DATA_DIR:-.}/settings.txt")
     fi
-    if [[ -z "${SDL_GAMECONTROLLERCONFIG:-}" ]]; then
-        export SDL_GAMECONTROLLERCONFIG_FILE="$controlfolder/knulli/gamecontrollerdb.txt"
-    fi
-else
-    get_controls
-    export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 fi
 export HOME="$GAMEDIR" FFX_ISO="$GAMEDIR/game.iso" FFX_MC_DIR="$GAMEDIR/memcard0"
 export FFX_GLES=1 FFX_NATIVE_SCALE=480 FFX_PLAY_FULLSCREEN=1 FFX_PLAY_QUIT_PAD=1
 export FFX_PLAY_STATS_STDOUT=1
 unset FFX_169
 pm_platform_helper "$GAMEDIR/$binary"
+if [[ -z "${FFX_TEST_DIR:-}" ]]; then
+    $GPTOKEYB2 "$binary" -x &
+fi
 ./"$binary"
+if [[ -z "${FFX_TEST_DIR:-}" ]]; then
+    pm_finish
+fi

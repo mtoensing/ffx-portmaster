@@ -54,11 +54,26 @@ Use `scripts/run-test.sh` for the locally built game.
 
 ## Installation
 
-For an empty, mounted card, use `scripts/prepare.sh /path/to/disc.iso /path/to/roms/ports`.
-The helper builds and verifies the private game locally before placing
-the launcher and files on the card. To reuse a verified build from the
-same image, set `FFX_USE_EXISTING_BUILD=1`. Existing installations are
-protected from replacement.
+On Apple Silicon, start Docker Desktop and open `OpenFayth Setup.command`
+from the extracted preparation archive. Choose the European disc image and
+the mounted `roms/ports` folder. You can also use a mounted network share.
+The command-line equivalent is `scripts/prepare.sh /path/to/disc.iso /path/to/roms/ports`.
+
+The helper checks the destination, builds locally, copies the files,
+verifies the ISO and executable and installs the launcher. It can fill
+an existing PortMaster shell and reuse an identical disc on the card.
+A complete install is protected. For an unchanged ISO and build scripts
+the helper checks the local SHA-256 manifest and reuses the build.
+Use `scripts/build.sh` to force a rebuild. The first run needs Git,
+Python 3.9 or later, Docker and an internet connection to fetch tools.
+The RG40XX-H has about 1 GiB RAM and the tested KNULLI installation
+lacks a compiler. The build runs on the Mac.
+
+For the optional timing experiment, use
+`FFX_SCENE_PACING=1 scripts/prepare.sh /path/to/disc.iso /path/to/roms/ports`
+with a fresh destination. The patch checks for incoming game frames
+more frequently in scenes where interpolation is disabled. See the
+[comparison](BENCHMARKS.md#experimental-timing-for-scenes-without-interpolation).
 
 Run `python3 scripts/package.py` for the local PortMaster ZIP and
 `scripts/package-desktop.sh` for the desktop preparation archive.

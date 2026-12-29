@@ -1,0 +1,14 @@
+diff --git a/game/ffx-play/src/engine.rs b/game/ffx-play/src/engine.rs
+index 51a45d0..e9d5a5e 100644
+--- a/game/ffx-play/src/engine.rs
++++ b/game/ffx-play/src/engine.rs
+@@ -1336,7 +1336,8 @@ impl<'a> NextValue<'a> {
+             // Regular pace; the missed times are skipped, never caught up.
+             // Game pictures alone: 60 times per second are enough to show them on time.
+             let wanted_value = self.level_step.pace();
+-            let step = 1.0 / if wanted_value == 0 { 60 } else { wanted_value } as f64;
++            let can_interpolate = self.steps_value[1].join_value.is_some();
++            let step = 1.0 / if wanted_value == 0 || !can_interpolate { 60 } else { wanted_value } as f64;
+             self.next_data = if self.next_data + step < now_value { now_value + step } else { self.next_data + step };
+             let time_value = self.clock.show_value(now_value, self.lag);
+             while self.steps_value.len() >= 2 && (time_value >= self.steps_value[1].image.vbl as f64 || self.steps_value.len() > 3) { self.advance_value(); }

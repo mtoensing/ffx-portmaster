@@ -35,7 +35,7 @@ reached the disc check on the handheld.
 Prepared the local PortMaster launcher, metadata, original generated
 cover, licenses and private desktop scripts. The [packaging guide](https://portmaster.games/contribute/porting/packaging/)
 requires a gameplay screenshot. Keep captures local and resolve the rights
-to any submission assets before publishing. The repository remains local.
+to any submission assets before publishing. The initial development work was local.
 
 ## Additional disc checks and hardware measurements
 

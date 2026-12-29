@@ -17,6 +17,9 @@ if [[ ! -d "$source_dir/.git" ]]; then
     git -C "$source_dir" checkout --detach "$commit"
 fi
 [[ $(git -C "$source_dir" rev-parse HEAD) == "$commit" ]]
+if git -C "$source_dir" apply --reverse --check "$PWD/patches/scene-pacing.patch" 2>/dev/null; then
+    git -C "$source_dir" apply --reverse "$PWD/patches/scene-pacing.patch"
+fi
 git -C "$source_dir" diff --exit-code HEAD -- . ':(exclude)game/Cargo.lock'
 if [[ "$1" != --probe ]]; then
     if [[ "$iso" == *.[cC][hH][dD] ]]; then
@@ -29,8 +32,9 @@ EOF
         fi
         iso=$(python3 scripts/check-chd.py "$iso")
     fi
+    echo "Checking the PAL disc and calculating its checksum."
     python3 "$source_dir/tools/generate.py" --check-iso "$iso"
-    shasum -a 256 "$iso" > .work/disc.sha256
+    shasum -a 256 "$iso" > .work/disc.sha256.pending
 fi
 zig=zig-linux-aarch64-0.13.0
 if [[ ! -f .work/zig.tar.xz ]]; then
@@ -48,6 +52,7 @@ if [[ ! -d .work/wgpu-hal-24.0.4 ]]; then
     fi
     "${container[@]}" "$image" cargo fetch --manifest-path game/Cargo.toml --target aarch64-unknown-linux-gnu
 fi
+echo "Applying the OpenGL ES compatibility patch."
 bash scripts/patch-gles.sh
 if [[ "$1" == --probe ]]; then
     "${container[@]}" "$image" python3 tools/generate.py --stub
@@ -57,6 +62,16 @@ if [[ "$1" == --probe ]]; then
         "$image" cargo build --release --manifest-path game/Cargo.toml --target aarch64-unknown-linux-gnu --bin ffx-play
     exit 0
 fi
+echo "Translating the disc and compiling the ARM64 executable."
+if [[ "${FFX_SCENE_PACING:-0}" == 1 ]]; then
+    echo "Enabling experimental pacing for scenes without interpolation."
+    git -C "$source_dir" apply "$PWD/patches/scene-pacing.patch"
+    trap 'git -C "$source_dir" apply --reverse "$PWD/patches/scene-pacing.patch"' EXIT
+fi
 "${container[@]}" -v "$iso:/disc.iso:ro" "$image" \
     python3 scripts/install.py --target handheld -j2 --iso /disc.iso 2>&1 | tee .work/build.log
-shasum -a 256 -c .work/disc.sha256
+shasum -a 256 -c .work/disc.sha256.pending
+mv .work/disc.sha256.pending .work/disc.sha256
+echo "${FFX_SCENE_PACING:-0}" > .work/scene-pacing
+shasum -a 256 .work/disc.sha256 "$source_dir/dist/handheld/ffx-play" \
+    scripts/build.sh scripts/patch-gles.sh patches/*.patch > .work/build.sha256

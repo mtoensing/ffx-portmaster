@@ -8,19 +8,17 @@ the upstream disc check.
 
 ## Prepare a private build
 
-On an Apple Silicon Mac with Docker running, Git and Python 3.9 or later:
+Download [the pre-release](https://github.com/mtoensing/ffx-portmaster/releases)
+and extract `openfayth-preparation.zip` on an Apple Silicon Mac. Start
+Docker Desktop and double-click `OpenFayth Setup.command`. Choose your
+own European PS2 ISO or CHD and the mounted `roms/ports` folder. The
+assistant checks the disc, builds the ARM64 executable locally, copies
+the files and verifies them. Refresh the games list and select OpenFayth.
 
-```sh
-scripts/build.sh "/path/to/European Final Fantasy X.iso"
-scripts/deploy.sh
-scripts/run-test.sh
-```
-
-The build also accepts a supported CHD. The test uses the RG40XX-H at
-`root@192.168.178.76` by default. Override
-`RG40XX_HOST` and `RG40XX_USER` as needed. The launcher writes to
-`/userdata/system/openfayth-test/game` and stops after 3,000 game VBlanks
-by default. Use [BUILD.md](BUILD.md) for a manual installation.
+The same setup works in Terminal with
+`scripts/prepare.sh "/path/to/disc.iso" "/path/to/roms/ports"`.
+The standalone `openfayth.zip` contains the launcher and metadata for
+an existing PortMaster installation. See [BUILD.md](BUILD.md) for details.
 
 Keep the ISO, generated Rust, game executable, saves and captures private.
 The upstream [OpenFayth license](https://github.com/mugigi/OpenFayth#licence)
@@ -28,4 +26,4 @@ covers the open-source engine. The compatibility patch uses wgpu-hal's
 MIT or Apache-2.0 terms.
 
 [Hardware and compatibility](COMPATIBILITY.md) · [Measurements](BENCHMARKS.md)
-· [Development log](DEVELOPMENT.md) · [Remaining work](TODO.md)
+· [PortMaster testing](PORTMASTER.md) · [Development log](DEVELOPMENT.md) · [Remaining work](TODO.md)
