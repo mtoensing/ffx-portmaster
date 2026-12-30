@@ -4,6 +4,14 @@ __pycache__/
 *.iso*
 *.chd
 ffx-play
+libgame_code.so
+game-code.txt
+*.ffxsnap
+*.p2s
+snap_play_*.bin
+snap_auto_*.bin
+memcard0/
+states/
 *.log
 *.ppm
 *.sav

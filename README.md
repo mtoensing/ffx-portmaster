@@ -6,6 +6,12 @@ PAL build reached the first playable scene in Zanarkand on the RG40XX-H at
 build needs a European PS2 image. The Japanese International image failed
 the upstream disc check.
 
+## Test build
+
+See the [tester instructions](TESTING.md) for the tested Mac build
+and the separate OpenFayth 1.3.5 ARM64 engine. Both require a European
+PS2 disc. The engine archive is for the newer split build only.
+
 ## Prepare a private build
 
 Download [the pre-release](https://github.com/mtoensing/ffx-portmaster/releases)
