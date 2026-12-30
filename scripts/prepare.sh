@@ -98,4 +98,4 @@ if [[ ! -e "$launcher" ]]; then
     mv -n "$staging/OpenFayth.sh" "$launcher"
     test ! -e "$staging/OpenFayth.sh"
 fi
-echo "Ready. Refresh your games list and select OpenFayth under Ports."
+echo "Ready. Refresh your games list and select Final Fantasy X under Ports."

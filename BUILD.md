@@ -99,7 +99,7 @@ For manual installation, place `portmaster/OpenFayth.sh` in
 - Your checked ISO renamed to `game.iso`
 - The local cover and license files from `portmaster/`
 
-Refresh the EmulationStation games list and select OpenFayth under Ports.
+Refresh the EmulationStation games list and select Final Fantasy X under Ports.
 Save files are local to the game directory in `memcard0/` and `states/`.
 Use Select + Start for two seconds to exit. The KNULLI exit hotkey still
 needs testing. Existing `settings.txt` values take precedence over defaults.

@@ -1,4 +1,4 @@
-# OpenFayth (Final Fantasy X)
+# Final Fantasy X
 
 ## Notes
 
@@ -13,7 +13,7 @@ Download `openfayth-preparation.zip` from the
 On an Apple Silicon Mac, start Docker Desktop and open
 `OpenFayth Setup.command`. Select the ISO or CHD from your own European
 PS2 disc and the mounted `roms/ports` folder. The helper builds the game
-locally and verifies both files. Refresh the games list and select OpenFayth.
+locally and verifies both files. Refresh the games list and select Final Fantasy X.
 
 Alternatively, use OpenFayth Setup on a PC with the Linux handheld target.
 Copy the resulting `ffx-play` and your `game.iso` to `ports/openfayth/`.

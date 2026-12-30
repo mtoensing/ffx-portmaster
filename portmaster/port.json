@@ -4,9 +4,9 @@
   "items": ["OpenFayth.sh", "openfayth"],
   "items_opt": null,
   "attr": {
-    "title": "OpenFayth (Final Fantasy X)",
+    "title": "Final Fantasy X",
     "porter": ["mtoensing"],
-    "desc": "Native ARM64 port using the OpenFayth engine. Prepare the executable locally from your European PS2 disc.",
+    "desc": "Join Tidus and Yuna on their journey across Spira. This native ARM64 port uses OpenFayth and your European PS2 disc.",
     "inst": "Use your own European PS2 disc. Run OpenFayth Setup.command from the desktop preparation archive and select roms/ports.",
     "genres": ["rpg"],
     "rtr": false,

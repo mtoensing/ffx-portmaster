@@ -9,7 +9,7 @@ own European PS2 disc. Please keep the resulting game and saves private.
    [preparation archive](https://github.com/mtoensing/ffx-portmaster/releases)
    on an Apple Silicon Mac with Docker Desktop running. Select your PAL
    ISO or CHD and the mounted `roms/ports` folder.
-3. Refresh the games list. Start OpenFayth under Ports. Use the D-pad or
+3. Refresh the games list. Start Final Fantasy X under Ports. Use the D-pad or
    analog sticks. Select opens settings on the title screen or while
    paused. Hold Select + Start to quit.
 

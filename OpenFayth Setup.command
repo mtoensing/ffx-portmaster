@@ -10,7 +10,7 @@ if [ "$#" -eq 0 ]; then
     set -- "$image" "$ports"
 fi
 if scripts/prepare.sh "$@"; then
-    osascript -e 'display dialog "OpenFayth is ready. Refresh the games list and select OpenFayth under Ports." buttons {"OK"} default button 1'
+    osascript -e 'display dialog "OpenFayth is ready. Refresh the games list and select Final Fantasy X under Ports." buttons {"OK"} default button 1'
 else
     osascript -e 'display alert "OpenFayth setup stopped" message "See the last message in Terminal for the failed step and how to retry."'
     exit 1

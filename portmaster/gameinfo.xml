@@ -2,9 +2,11 @@
 <gameList>
   <game>
     <path>./OpenFayth.sh</path>
-    <name>OpenFayth (Final Fantasy X)</name>
-    <desc>Native ARM64 port for a locally prepared European PS2 disc image.</desc>
-    <developer>OpenFayth contributors</developer>
+    <name>Final Fantasy X</name>
+    <desc>Tidus joins Yuna on a pilgrimage across Spira to defeat Sin. Play the European PS2 edition with OpenFayth.</desc>
+    <developer>Square</developer>
+    <publisher>Square Europe</publisher>
+    <players>1</players>
     <genre>RPG</genre>
     <image>./openfayth/cover.png</image>
   </game>

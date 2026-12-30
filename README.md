@@ -13,7 +13,7 @@ and extract `openfayth-preparation.zip` on an Apple Silicon Mac. Start
 Docker Desktop and double-click `OpenFayth Setup.command`. Choose your
 own European PS2 ISO or CHD and the mounted `roms/ports` folder. The
 assistant checks the disc, builds the ARM64 executable locally, copies
-the files and verifies them. Refresh the games list and select OpenFayth.
+the files and verifies them. Refresh the games list and select Final Fantasy X.
 
 The same setup works in Terminal with
 `scripts/prepare.sh "/path/to/disc.iso" "/path/to/roms/ports"`.
