@@ -295,3 +295,22 @@ reported echo. The direct path added about 127 ms of queued audio.
 FFX_BENCH_VBL=1250 scripts/benchmark-device.sh smooth30-audio-clock 6000
 FFX_BENCH_VBL=1250 scripts/benchmark-device.sh smooth30-audio-direct 6000
 ```
+
+## Zanarkand checkpoints
+
+The RG40XX-H loaded all three checkpoints with the fast-recovery build.
+For a repeatable comparison, start a run with the private snapshot in
+`/userdata/system/openfayth-test/states-check/snap_play_<frame>.bin`.
+The player menu uses separate copies with preview images. The test
+runner uses the originals so that changing a save in the menu does
+not affect later measurements.
+
+| Frame | Scene | Test |
+| --- | --- | --- |
+| 16500 | Tidus at the start of the gangway | `scripts/benchmark-device.sh smooth30 16500` |
+| 18500 | Zanarkand waterfront | `scripts/benchmark-device.sh smooth30-play 18500` |
+| 20500 | Interaction with the fans | `scripts/benchmark-device.sh smooth30 20500` |
+
+Only the scripted route needs the local `pad-test.txt`. The two other
+commands start without scripted input. Keep the handheld idle before
+launching a benchmark.

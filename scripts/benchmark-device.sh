@@ -7,7 +7,7 @@ testing=/userdata/system/openfayth-test/states-check
 name=${1:-baseline}
 snapshot=${2:-6000}
 case "$snapshot" in
-    0|6000|10000|18500|20500) ;;
+    0|6000|10000|16500|18500|20500) ;;
     *) echo "Use 0 for a fresh start or a recorded test snapshot" >&2; exit 2 ;;
 esac
 case "$name" in
