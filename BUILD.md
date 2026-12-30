@@ -77,6 +77,13 @@ with a fresh destination. The patch checks for incoming game frames
 more frequently in scenes where interpolation is disabled. See the
 [comparison](BENCHMARKS.md#experimental-timing-for-scenes-without-interpolation).
 
+For the separate 30 FPS recovery experiment, use
+`FFX_FAST_RECOVERY=1 scripts/prepare.sh /path/to/disc.iso /path/to/roms/ports`.
+This retries interpolation after two seconds when a brief load spike
+causes skipped images. Sustained slowdowns still use the original delay.
+The [measurements](BENCHMARKS.md#30-fps-recovery) cover both variants
+independently. The build cache checks both flags.
+
 Run `python3 scripts/package.py` for the local PortMaster ZIP and
 `scripts/package-desktop.sh` for the desktop preparation archive.
 Both use explicit lists of source files. A submission requires a cleared

@@ -17,9 +17,11 @@ if [[ ! -d "$source_dir/.git" ]]; then
     git -C "$source_dir" checkout --detach "$commit"
 fi
 [[ $(git -C "$source_dir" rev-parse HEAD) == "$commit" ]]
-if git -C "$source_dir" apply --reverse --check "$PWD/patches/scene-pacing.patch" 2>/dev/null; then
-    git -C "$source_dir" apply --reverse "$PWD/patches/scene-pacing.patch"
-fi
+for patch in "$PWD"/patches/{scene-pacing,fast-recovery}.patch; do
+    if git -C "$source_dir" apply --reverse --check "$patch" 2>/dev/null; then
+        git -C "$source_dir" apply --reverse "$patch"
+    fi
+done
 git -C "$source_dir" diff --exit-code HEAD -- . ':(exclude)game/Cargo.lock'
 if [[ "$1" != --probe ]]; then
     if [[ "$iso" == *.[cC][hH][dD] ]]; then
@@ -63,10 +65,23 @@ if [[ "$1" == --probe ]]; then
     exit 0
 fi
 echo "Translating the disc and compiling the ARM64 executable."
+applied=()
+restore_sources() {
+    for patch in "${applied[@]}"; do
+        git -C "$source_dir" apply --reverse "$patch"
+    done
+}
 if [[ "${FFX_SCENE_PACING:-0}" == 1 ]]; then
     echo "Enabling experimental pacing for scenes without interpolation."
-    git -C "$source_dir" apply "$PWD/patches/scene-pacing.patch"
-    trap 'git -C "$source_dir" apply --reverse "$PWD/patches/scene-pacing.patch"' EXIT
+    applied+=("$PWD/patches/scene-pacing.patch")
+fi
+if [[ "${FFX_FAST_RECOVERY:-0}" == 1 ]]; then
+    echo "Enabling faster recovery after brief 30 FPS drops."
+    applied+=("$PWD/patches/fast-recovery.patch")
+fi
+if [[ ${#applied[@]} -gt 0 ]]; then
+    git -C "$source_dir" apply "${applied[@]}"
+    trap restore_sources EXIT
 fi
 # Keep Rust's memory-mapped build products on the container filesystem.
 # Reusing a macOS bind-mounted target directory can trigger SIGBUS in rustc.
@@ -75,5 +90,6 @@ fi
 shasum -a 256 -c .work/disc.sha256.pending
 mv .work/disc.sha256.pending .work/disc.sha256
 echo "${FFX_SCENE_PACING:-0}" > .work/scene-pacing
-shasum -a 256 .work/disc.sha256 "$source_dir/dist/handheld/ffx-play" \
+echo "${FFX_FAST_RECOVERY:-0}" > .work/fast-recovery
+shasum -a 256 .work/disc.sha256 .work/scene-pacing .work/fast-recovery "$source_dir/dist/handheld/ffx-play" \
     scripts/build.sh scripts/patch-gles.sh patches/*.patch > .work/build.sha256

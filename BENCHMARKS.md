@@ -187,3 +187,88 @@ The experimental run also used the updated controller launcher.
 These are engine counts, with no independent measurement of display
 refresh or visual smoothness. The patch is optional pending further
 tests in menus, battles and films.
+
+## Repeatability and sustained playback
+
+The regular RG40XX-H launcher ran through the unattended opening loop
+for more than 43 minutes. The test covered the title and attract sequence.
+It measures sustained playback, with scripted exploration measured separately.
+Over VBL 12735–129273 the engine reported 28.9 FPS at 100.0% PAL speed
+and a peak sampled 443 MB of RAM. Of 4,531 half-second samples, 3,459
+were at 29–31 FPS and 985 were below 28. The worst sample (2 FPS)
+included a map load. The first map in the repeated loop accounted for
+956 of the 985 low samples. The log shows repeated transitions out of
+interpolation and a recovery delay of roughly 8 or 16 seconds.
+
+```sh
+python3 scripts/benchmark.py .work/long-run.log intro 12735 129273
+```
+
+The next tests used isolated settings and the same 3,000-VBlank runs
+as above. The intro includes two cross-fades. The Zanarkand route includes
+a 2D passage. Counts below 28 FPS and below 98% PAL speed describe
+individual samples, not individual frames.
+
+| Scene | Variant | Mean FPS | 29–31 FPS | Below 28 FPS | Below 98% speed | Mean PAL speed |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 6000 | 640×480 | 29.5 | 94/106 | 9 | 2 | 100.0% |
+| 6000 | Scene pacing | 29.6 | 88/106 | 10 | 8 | 99.7% |
+| 6000 | 512×416 | 29.5 | 95/106 | 9 | 2 | 100.0% |
+| 18500 | Standard | 30.1 | 100/106 | 2 | 0 | 100.0% |
+| 18500 | Scene pacing | 32.2 | 80/106 | 0 | 0 | 100.0% |
+| 18500 | Frame skipping disabled | 34.2 | 79/107 | 0 | 20 | 98.7% |
+
+Keep 640×480 and allow the engine to skip frames to preserve game speed.
+The scene-pacing patch remains optional because its 2D improvement
+did not carry over to the intro. The 6000 runs overlapped at 57–64 °C.
+The device returned one audio starvation event in each short run.
+
+```sh
+scripts/benchmark-device.sh smooth30 6000
+scripts/benchmark-device.sh smooth30-native 6000
+scripts/benchmark-device.sh smooth30-play 18500
+scripts/benchmark-device.sh smooth30-no-skip 18500
+scripts/benchmark-device.sh smooth30-pacing 18500
+```
+
+For the 18500 runs use the same local `pad-test.txt` on the handheld.
+Use `FFX_BENCH_BINARY` to select an alternate private build for the
+pacing test. The script runs the candidate in the test directory and
+restores the original launcher. The optional `FFX_BENCH_VBL` sets the
+length of the run. Raw data and snapshots stay outside the repository.
+
+## 30 FPS recovery
+
+The [recovery patch](patches/fast-recovery.patch) reduces the first
+retry delay after a missed image at 30 FPS, provided the engine is
+otherwise keeping up. Repeated failures still increase the delay.
+It is a separate build option from scene pacing.
+
+| Start and interval | Build | Mean FPS | 29–31 FPS | Below 28 FPS | Mean PAL speed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 6000, 6250–14490 | Standard | 29.5 | 278/319 | 33 | 99.9% |
+| 6000, 6250–14490 | Fast recovery | 29.5 | 282/320 | 32 | 100.0% |
+| 6000, 12118–13000 | Standard | 26.9 | 17/34 | 17 | 99.7% |
+| 6000, 12118–13000 | Fast recovery | 28.7 | 29/34 | 5 | 100.0% |
+| 10000, 10250–12990 | Standard | 29.9 | 101/106 | 1 | 100.0% |
+| 10000, 10250–12990 | Fast recovery | 29.9 | 100/106 | 2 | 100.0% |
+| 18500, 18750–21490 | Standard | 30.1 | 100/106 | 2 | 100.0% |
+| 18500, 18750–21490 | Fast recovery | 30.1 | 103/106 | 0 | 100.1% |
+
+At the map change in the longer run the estimated recovery time fell from
+8.5 to 2.1 seconds. Both builds still had a 2 FPS loading sample. The
+candidate also had an earlier 8.8-second fallback during the intro, so
+the whole-run average stayed flat. The shorter run reached the same map
+without a fallback in either build. The benefit depends on the load
+at the transition. Recovery times use the nearest preceding PERF sample
+for each state change and have roughly half-second resolution.
+In Zanarkand the new build stayed at 28–31 FPS. Its skipped count
+at frame 1500 was 253, close to the standard build's 251. The
+RG40XX-H now uses the fast-recovery build with scene pacing disabled.
+
+```sh
+FFX_BENCH_VBL=8500 scripts/benchmark-device.sh smooth30 6000
+FFX_FAST_RECOVERY=1 scripts/build.sh /path/to/disc.iso
+FFX_BENCH_VBL=8500 scripts/benchmark-device.sh smooth30-recovery 6000
+scripts/benchmark-device.sh smooth30-recovery 18500
+```

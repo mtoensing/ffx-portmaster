@@ -7,43 +7,59 @@ testing=/userdata/system/openfayth-test/states-check
 name=${1:-baseline}
 snapshot=${2:-6000}
 case "$snapshot" in
-    6000|10000|18500|20500) ;;
-    *) echo "Use a recorded test snapshot" >&2; exit 2 ;;
+    0|6000|10000|18500|20500) ;;
+    *) echo "Use 0 for a fresh start or a recorded test snapshot" >&2; exit 2 ;;
 esac
 case "$name" in
     baseline) extra='unset FFX_GL_WITHOUT_STORAGE' ;;
     no-storage) extra='export FFX_GL_WITHOUT_STORAGE=1' ;;
     native) extra='unset FFX_GL_WITHOUT_STORAGE; export FFX_NATIVE_SCALE=1' ;;
     native-no-storage) extra='export FFX_NATIVE_SCALE=1 FFX_GL_WITHOUT_STORAGE=1' ;;
-    smooth30) extra='export FFX_GL_WITHOUT_STORAGE=1' ;;
-    smooth30-play|smooth30-pacing)
-        [[ "$snapshot" == 18500 ]] || exit 2
-        extra="export FFX_GL_WITHOUT_STORAGE=1 FFX_PAD_SCRIPT=$testing/pad-test.txt"
-        ;;
-    *) echo "Use baseline, no-storage, native, native-no-storage, smooth30, smooth30-play or smooth30-pacing" >&2; exit 2 ;;
+    smooth30|smooth30-pacing|smooth30-recovery|smooth30-play) extra='export FFX_GL_WITHOUT_STORAGE=1' ;;
+    smooth30-native) extra='export FFX_GL_WITHOUT_STORAGE=1 FFX_NATIVE_SCALE=1' ;;
+    smooth30-no-skip) extra='export FFX_GL_WITHOUT_STORAGE=1 FFX_ENGINE_SKIP=0' ;;
+    *) echo "Use baseline, no-storage, native, native-no-storage, smooth30, smooth30-play, smooth30-pacing, smooth30-native, smooth30-recovery or smooth30-no-skip" >&2; exit 2 ;;
 esac
+if [[ "$name" == smooth30-play && "$snapshot" != 18500 ]]; then exit 2; fi
+if [[ "$name" == smooth30* && "$snapshot" == 18500 && "$name" != smooth30 ]]; then
+    extra="$extra FFX_PAD_SCRIPT=$testing/pad-test.txt"
+fi
 run="$name-$snapshot-$(date -u +%Y%m%dT%H%M%SZ)"
+duration=${FFX_BENCH_VBL:-3000}
+[[ "$duration" =~ ^[1-9][0-9]*$ && "$duration" -ge 500 ]] || exit 2
+load_snapshot=
+if [[ "$snapshot" != 0 ]]; then
+    load_snapshot="FFX_SNAPSHOT_LOAD=$testing/snap_play_$snapshot.bin"
+fi
 local_dir=".work/runs/$run"
 mkdir -p "$local_dir"
 base_hash=$(shasum -a 256 portmaster/OpenFayth.sh | cut -c1-64)
 ssh "$target" "set -e
     cd $port
     test -z \"\$(pidof ffx-play || true)\"
-    test -f $testing/snap_play_$snapshot.bin
+    test $snapshot = 0 || test -f $testing/snap_play_$snapshot.bin
+    if [[ '$extra' == *FFX_PAD_SCRIPT* ]]; then test -f $testing/pad-test.txt; fi
     echo '$base_hash  OpenFayth.sh' | sha256sum -c -
     mkdir $testing/$run"
 rate=0
 if [[ "$name" == smooth30* ]]; then rate=30; fi
 ssh "$target" "printf 'frame_rate=$rate\n' > $testing/$run/settings.txt"
-if [[ "$name" == smooth30-pacing ]]; then
-    [[ "$(cat .work/scene-pacing)" == 1 ]] || { echo "Build with FFX_SCENE_PACING=1 first." >&2; exit 1; }
-    scp .work/OpenFayth/dist/handheld/ffx-play "$target:$testing/$run/ffx-play"
+if [[ "$name" == smooth30-pacing || "$name" == smooth30-recovery ]]; then
+    candidate=${FFX_BENCH_BINARY:-.work/OpenFayth/dist/handheld/ffx-play}
+    feature=scene-pacing
+    if [[ "$name" == smooth30-recovery ]]; then feature=fast-recovery; fi
+    if [[ -z "${FFX_BENCH_BINARY:-}" && "$(cat ".work/$feature")" != 1 ]]; then
+        echo "Build with $feature enabled or set FFX_BENCH_BINARY." >&2
+        exit 1
+    fi
+    scp "$candidate" "$target:$testing/$run/ffx-play"
     extra="$extra; binary=../../../system/openfayth-test/states-check/$run/ffx-play"
 fi
-awk -v setup="export FFX_PLAY_MAX_VBL=3000 FFX_SNAPSHOT_LOAD=$testing/snap_play_$snapshot.bin FFX_DATA_DIR=$testing/$run FFX_AUDIO_STATS=1 FFX_MC_DIR=$testing/$run/memcard0" \
+awk -v setup="export FFX_PLAY_MAX_VBL=$duration $load_snapshot FFX_DATA_DIR=$testing/$run FFX_AUDIO_STATS=1 FFX_MC_DIR=$testing/$run/memcard0" \
     -v extra="$extra" '
     /^get_controls$/ { print setup }
     /^pm_platform_helper / { print extra }
+    /^export HOME=/ { sub(/ FFX_MC_DIR=.*/, "") }
     { print }
 ' portmaster/OpenFayth.sh > "$local_dir/launch.sh"
 scp "$local_dir/launch.sh" "$target:$testing/$run/launch.sh"
@@ -74,5 +90,5 @@ cp log.txt "$out/log.txt"
 grep -q 'PLAY latest stats' "$out/log.txt"
 REMOTE
 rsync -rt --exclude=ffx-play "$target:$testing/$run/" "$local_dir/"
-python3 scripts/benchmark.py "$local_dir/log.txt" "$name" "$((snapshot + 250))" "$((snapshot + 2990))"
+python3 scripts/benchmark.py "$local_dir/log.txt" "$name" "$((snapshot + 250))" "$((snapshot + duration - 10))"
 echo "$local_dir"

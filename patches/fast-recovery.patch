@@ -1,0 +1,16 @@
+diff --git a/crates/ffx-engine/src/smooth_motion.rs b/crates/ffx-engine/src/smooth_motion.rs
+index b8a756f..bdf980b 100644
+--- a/crates/ffx-engine/src/smooth_motion.rs
++++ b/crates/ffx-engine/src/smooth_motion.rs
+@@ -414,7 +414,10 @@ impl LevelStep {
+         let lost = skipped != self.skipped;
+         let slow = duration >= 0.5 && ((self.done_value - 1) as f64) < 0.9 * duration * self.pace() as f64;
+         if self.rank > 0 && (lost || slow) {
+-            let wait_value = self.refusal.filter(|r| r.0 == self.rank).map_or(WAIT[0], |r| (r.2 * 2.0).min(WAIT[1]));
++            // Retry 30 FPS sooner after a brief load spike. Keep the exponential
++            // backoff for sustained overload and the original higher rates.
++            let first_wait = if self.request_value == 30 && lost && !slow { 2.0 } else { WAIT[0] };
++            let wait_value = self.refusal.filter(|r| r.0 == self.rank).map_or(first_wait, |r| (r.2 * 2.0).min(WAIT[1]));
+             self.refusal = Some((self.rank, t + wait_value, wait_value));
+             self.rank -= 1;
+         } else if lost || duration >= 1.0 {

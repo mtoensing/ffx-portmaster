@@ -35,6 +35,7 @@ fi
 step="Checking the disc and preparing the ARM64 executable"
 echo "[2/5] Checking the European disc and preparing OpenFayth"
 if [[ -x "$binary" && -f .work/disc.sha256 && -f .work/build.sha256 && -f .work/scene-pacing && \
+      -f .work/fast-recovery && "${FFX_FAST_RECOVERY:-0}" == "$(cat .work/fast-recovery)" && \
       "${FFX_SCENE_PACING:-0}" == "$(cat .work/scene-pacing)" && \
       "$source_image" == "$(cut -c67- .work/disc.sha256)" ]] && \
       shasum -a 256 -c .work/build.sha256 >/dev/null 2>&1 && \
