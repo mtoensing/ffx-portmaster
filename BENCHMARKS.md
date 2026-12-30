@@ -272,3 +272,26 @@ FFX_FAST_RECOVERY=1 scripts/build.sh /path/to/disc.iso
 FFX_BENCH_VBL=8500 scripts/benchmark-device.sh smooth30-recovery 6000
 scripts/benchmark-device.sh smooth30-recovery 18500
 ```
+
+## Audio comparison on the RG40XX-H
+
+Both runs used the fast-recovery build, the same opening snapshot and
+the 180 ms audio buffer target. PipeWire showed one 48 kHz stereo
+stream from ffx-play. The comparison covers 1,250 VBlanks (25 seconds).
+The engine reports the mean queue across the whole run, including startup.
+The speed and FPS values use the usual +250 to +1240 sample window.
+
+| Audio clock | Mean FPS | PAL speed | Mean queue | Buffer flushes | Removed frames |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| On | 28.1 | 99.7% | 192.3 ms | 0 | 0 |
+| Off | 28.0 | 100.0% | 319.3 ms | 0 | 0 |
+
+With the clock on, WSOLA recorded 162 joins outside the exact continuation
+of the signal. With the clock off, the output bypasses WSOLA. This test
+measures timing and queue depth. Listening is needed to evaluate the
+reported echo. The direct path added about 127 ms of queued audio.
+
+```sh
+FFX_BENCH_VBL=1250 scripts/benchmark-device.sh smooth30-audio-clock 6000
+FFX_BENCH_VBL=1250 scripts/benchmark-device.sh smooth30-audio-direct 6000
+```

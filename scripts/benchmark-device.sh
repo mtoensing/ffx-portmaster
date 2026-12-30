@@ -18,7 +18,9 @@ case "$name" in
     smooth30|smooth30-pacing|smooth30-recovery|smooth30-play) extra='export FFX_GL_WITHOUT_STORAGE=1' ;;
     smooth30-native) extra='export FFX_GL_WITHOUT_STORAGE=1 FFX_NATIVE_SCALE=1' ;;
     smooth30-no-skip) extra='export FFX_GL_WITHOUT_STORAGE=1 FFX_ENGINE_SKIP=0' ;;
-    *) echo "Use baseline, no-storage, native, native-no-storage, smooth30, smooth30-play, smooth30-pacing, smooth30-native, smooth30-recovery or smooth30-no-skip" >&2; exit 2 ;;
+    smooth30-audio-clock) extra='export FFX_GL_WITHOUT_STORAGE=1 FFX_AUDIO_BUFFER=1 FFX_AUDIO_CLOCK=1' ;;
+    smooth30-audio-direct) extra='export FFX_GL_WITHOUT_STORAGE=1 FFX_AUDIO_BUFFER=1 FFX_AUDIO_CLOCK=0' ;;
+    *) echo "Use baseline, no-storage, native, native-no-storage, smooth30, smooth30-play, smooth30-pacing, smooth30-native, smooth30-recovery, smooth30-no-skip, smooth30-audio-clock or smooth30-audio-direct" >&2; exit 2 ;;
 esac
 if [[ "$name" == smooth30-play && "$snapshot" != 18500 ]]; then exit 2; fi
 if [[ "$name" == smooth30* && "$snapshot" == 18500 && "$name" != smooth30 ]]; then
